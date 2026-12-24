@@ -1,6 +1,6 @@
 # Mutants
 
-Result: 34 mutant tests (27 distinct mutants), all caught by an assertion. Known gaps are listed at the end.
+Result: 36 mutant tests (29 distinct mutants), all caught by an assertion. Known gaps are listed at the end.
 
 A passing smoke test proves little on its own: a test with weak assertions also passes. So every smoke case has two **mutants**. A mutant injects one plausible defect into the traffic between the browser and the site, then runs the same test body. The defect is simulated in the browser only; the real site is never changed.
 
@@ -30,6 +30,8 @@ The CI job summary and the published report show the current result.
 |---|---|---|---|---|
 | C1, C69 | `sign-in-returns-other-user` | Sign in succeeds but the API returns another user | Modify API response | `not.toHaveURL` (the app stays on Sign in) |
 | C1, C69 | `valid-credentials-rejected` | A valid email and password are rejected | Mock API response (422) | `not.toHaveURL` |
+| C65 | `invalid-password-accepted` | A wrong password is accepted and the user is logged in | Mock API response (200) | `toContainText` (no error message: the app leaves the form) |
+| C65 | `invalid-password-without-message` | A wrong password is rejected, but no error message is shown | Mock API response (422, empty errors) | `toContainText` |
 | C46 | `sign-in-link-opens-sign-up` | The "Sign in" header link opens Sign up | Edit HTML and bundle | `toHaveURL` |
 | C46 | `sign-in-link-without-label` | The "Sign in" header link has no label | Edit HTML and bundle | `toBeVisible` |
 | C5 | `sign-up-link-opens-sign-in` | The "Sign up" header link opens Sign in | Edit HTML and bundle | `toHaveURL` |
@@ -56,13 +58,13 @@ The CI job summary and the published report show the current result.
 | C212 | `logout-keeps-session` | Logout does not end the session | Edit bundle (logout code) | `toBeVisible` ("Sign in", after the reload) |
 | C212 | `logout-header-stale` | The header keeps showing the user until a reload | Edit bundle (logout code) | `toBeVisible` ("Sign in", before the reload) |
 
-17 cases, 34 mutant tests (27 distinct mutants; some are shared by cases with the same flow).
+18 cases, 36 mutant tests (29 distinct mutants; some are shared by cases with the same flow).
 
 ## Known gaps
 
-- **Checks no mutant exercises yet.** In C1, C69, C10 and C44, the `toHaveText` on the username in the header is never reached by a mutant: with a wrong username the app does not leave the form, so `not.toHaveURL` fails first. In C210, no mutant reaches the check after the reload (`settings-not-saved` is caught before it). In C212, only `logout-keeps-session` reaches it. These assertions stay as cheap protection, but they are not proven.
+- **Checks no mutant exercises yet.** In C1, C69, C10 and C44, the `toHaveText` on the username in the header is never reached by a mutant: with a wrong username the app does not leave the form, so `not.toHaveURL` fails first. In C210, no mutant reaches the check after the reload (`settings-not-saved` is caught before it). In C212, only `logout-keeps-session` reaches it. In C65, both mutants are caught by the error message check, so the URL and header checks after it are not proven. These assertions stay as cheap protection, but they are not proven.
 - **Mutants tied to the front-end build.** Mutants that edit the bundle or a chunk name (`publish-redirects-home` uses `480-*.js`, the logout mutants use minified code) stop applying if the site is redeployed with a new build. They then fail as "not caught" or "survived", so CI turns red instead of passing silently, and the pattern needs an update.
 - **Defects are simulated in the browser.** A mutant shows that a test would notice a wrong response from the server; it does not test the server itself (validation rules, persistence) beyond what the UI shows.
 - **Single-article feed.** C146 and C153 read the feed of a unique tag, which has one article. The feed mutants therefore point the slug to an article that does not exist or add "(old version)" to the title, instead of swapping two articles (comment in `mutants/home.ts`).
 - **Known bug #3.** C131 and C132 do not check the tab title, because the site keeps the previous title after in-app navigation ([issue #3](https://github.com/pauloafonsofh/conduit-e2e-playwright/issues/3)). No mutant covers the title.
-- **Scope.** Mutants cover the 17 smoke cases only, not a regression suite.
+- **Scope.** Mutants cover the 18 smoke cases only, not a regression suite.
