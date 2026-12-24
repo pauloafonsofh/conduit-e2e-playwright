@@ -1,7 +1,7 @@
 # Conduit E2E with Playwright
 
 Automated end-to-end tests (Playwright, TypeScript) for [Conduit](https://conduit.mate.academy), a public blogging app.
-17 smoke cases, each traced to a TestRail case and checked against two realistic bugs injected on purpose (34 mutant tests, 27 distinct mutants), all caught by assertions. A test that still passes when the app is broken is worse than no test.
+18 smoke cases, each traced to a TestRail case and checked against two realistic bugs injected on purpose (36 mutant tests, 29 distinct mutants), all caught by assertions. A test that still passes when the app is broken is worse than no test.
 
 [![e2e](https://github.com/pauloafonsofh/conduit-e2e-playwright/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/pauloafonsofh/conduit-e2e-playwright/actions/workflows/e2e.yml)
 ![smoke](https://img.shields.io/endpoint?url=https%3A%2F%2Fpauloafonsofh.github.io%2Fconduit-e2e-playwright%2Fbadges%2Fsmoke.json)
@@ -22,8 +22,8 @@ The numbers in these badges come from the last CI run on `main`.
 ```bash
 npm ci
 npx playwright install chromium
-npx playwright test --project=smoke        # 17 TestRail smoke cases and a few infrastructure checks: does the app work?
-npx playwright test --project=mutants      # 34 mutant tests: would each smoke test notice a defect?
+npx playwright test --project=smoke        # 18 TestRail smoke cases and a few infrastructure checks: does the app work?
+npx playwright test --project=mutants      # 36 mutant tests: would each smoke test notice a defect?
 npx playwright test --project=known-bugs   # known bugs: are they still there?
 ```
 
